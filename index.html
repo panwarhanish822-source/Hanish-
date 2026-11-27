@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMI Calculator by Daksh</title>
+<meta name="description" content="Free online BMI calculator by Daksh. Enter your height and weight in metric or imperial units to get your Body Mass Index instantly.">
+<meta name="keywords" content="BMI calculator, body mass index, Daksh, health calculator, weight calculator">
+<meta name="author" content="Daksh">
+<meta property="og:title" content="BMI Calculator by Daksh">
+<meta property="og:description" content="Calculate your Body Mass Index instantly.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#eef3f1; --card:#ffffff; --ink:#16302b; --muted:#5b7069;
+    --line:#d3dfdb; --accent:#0f766e; --accent-ink:#ffffff;
+    --under:#2b7fb8; --healthy:#2f9e62; --over:#d9902b; --obese:#c8473d;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f1a18; --card:#16251f; --ink:#e6f1ed; --muted:#9bb3ab;
+      --line:#2a3d36; --accent:#2dd4bf; --accent-ink:#06201b; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--ink);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px}
+  header{width:100%;max-width:460px;margin-bottom:20px}
+  .by{font-family:system-ui,sans-serif;font-size:1rem;color:var(--muted);margin:0 0 4px}
+  .by strong{color:var(--ink)}
+  h1{font-size:2.2rem;line-height:1.1;margin:0}
+  main{width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:22px}
+  .units{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
+  .units button{flex:1;padding:10px;border:0;background:transparent;color:var(--muted);
+    font:600 .95rem system-ui,sans-serif;cursor:pointer}
+  .units button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+  label{display:block;font:600 .9rem system-ui,sans-serif;margin:14px 0 6px}
+  .row{display:flex;gap:10px}
+  input{width:100%;padding:12px;font-size:1.1rem;border:1px solid var(--line);border-radius:10px;
+    background:var(--bg);color:var(--ink)}
+  input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .go{width:100%;margin-top:20px;padding:14px;border:0;border-radius:10px;background:var(--accent);
+    color:var(--accent-ink);font:700 1.05rem system-ui,sans-serif;cursor:pointer}
+  #result{margin-top:22px;display:none}
+  #result .num{font-size:3.4rem;font-weight:700;line-height:1}
+  #result .cat{font:700 1.1rem system-ui,sans-serif;margin:6px 0 14px}
+  .bar{position:relative;height:12px;border-radius:6px;display:flex;overflow:hidden}
+  .bar span:nth-child(1){flex:18.5;background:var(--under)}
+  .bar span:nth-child(2){flex:6.5;background:var(--healthy)}
+  .bar span:nth-child(3){flex:5;background:var(--over)}
+  .bar span:nth-child(4){flex:10;background:var(--obese)}
+  .marker{position:absolute;top:-4px;width:4px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+  .scale{display:flex;justify-content:space-between;font:.75rem system-ui,sans-serif;color:var(--muted);margin-top:6px}
+  .range{font:.9rem system-ui,sans-serif;color:var(--muted);margin-top:14px}
+  .error{color:var(--obese);font:600 .9rem system-ui,sans-serif;margin-top:12px;min-height:1em}
+  table{width:100%;border-collapse:collapse;margin-top:18px;font:.9rem system-ui,sans-serif}
+  td{padding:7px 0;border-top:1px solid var(--line)}
+  td:last-child{text-align:right;color:var(--muted)}
+  footer{max-width:460px;margin-top:18px;font:.8rem system-ui,sans-serif;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <p class="by">Made by <strong>Daksh</strong></p>
+  <h1>BMI Calculator</h1>
+</header>
+
+<main>
+  <div class="units" role="group" aria-label="Units">
+    <button type="button" id="metric" aria-pressed="true">Metric (cm, kg)</button>
+    <button type="button" id="imperial" aria-pressed="false">Imperial (ft, lb)</button>
+  </div>
+
+  <div id="metricFields">
+    <label for="cm">Height (cm)</label>
+    <input id="cm" type="number" inputmode="decimal" min="50" max="260" placeholder="e.g. 170">
+    <label for="kg">Weight (kg)</label>
+    <input id="kg" type="number" inputmode="decimal" min="10" max="500" placeholder="e.g. 65">
+  </div>
+
+  <div id="imperialFields" hidden>
+    <label for="ft">Height</label>
+    <div class="row">
+      <input id="ft" type="number" inputmode="numeric" min="1" max="8" placeholder="feet">
+      <input id="in" type="number" inputmode="decimal" min="0" max="11.9" placeholder="inches">
+    </div>
+    <label for="lb">Weight (lb)</label>
+    <input id="lb" type="number" inputmode="decimal" min="20" max="1100" placeholder="e.g. 150">
+  </div>
+
+  <button class="go" id="calc" type="button">Calculate BMI</button>
+  <div class="error" id="error" role="alert"></div>
+
+  <section id="result" aria-live="polite">
+    <div class="num" id="bmi"></div>
+    <div class="cat" id="cat"></div>
+    <div class="bar"><span></span><span></span><span></span><span></span><div class="marker" id="marker"></div></div>
+    <div class="scale"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div>
+    <div class="range" id="range"></div>
+    <table>
+      <tr><td>Under 18.5</td><td>Underweight</td></tr>
+      <tr><td>18.5 – 24.9</td><td>Healthy weight</td></tr>
+      <tr><td>25 – 29.9</td><td>Overweight</td></tr>
+      <tr><td>30 and above</td><td>Obesity</td></tr>
+    </table>
+  </section>
+</main>
+
+<footer>BMI is a general guide for adults and does not measure body fat. Talk to a doctor for health advice.<br>&copy; Daksh</footer>
+
+<script>
+  let unit = "metric";
+  const $ = id => document.getElementById(id);
+
+  function setUnit(u){
+    unit = u;
+    $("metric").setAttribute("aria-pressed", u === "metric");
+    $("imperial").setAttribute("aria-pressed", u === "imperial");
+    $("metricFields").hidden = u !== "metric";
+    $("imperialFields").hidden = u !== "imperial";
+    $("error").textContent = "";
+    $("result").style.display = "none";
+  }
+  $("metric").onclick = () => setUnit("metric");
+  $("imperial").onclick = () => setUnit("imperial");
+
+  function calculate(){
+    let m, kg;
+    if (unit === "metric"){
+      m = parseFloat($("cm").value) / 100;
+      kg = parseFloat($("kg").value);
+    } else {
+      const inches = (parseFloat($("ft").value) || 0) * 12 + (parseFloat($("in").value) || 0);
+      m = inches * 0.0254;
+      kg = parseFloat($("lb").value) * 0.45359237;
+    }
+    if (!(m > 0.5 && m < 2.6) || !(kg > 10 && kg < 500)){
+      $("error").textContent = "Enter a valid height and weight.";
+      $("result").style.display = "none";
+      return;
+    }
+    $("error").textContent = "";
+    const bmi = kg / (m * m);
+    let cat, color;
+    if (bmi < 18.5){cat = "Underweight"; color = "var(--under)";}
+    else if (bmi < 25){cat = "Healthy weight"; color = "var(--healthy)";}
+    else if (bmi < 30){cat = "Overweight"; color = "var(--over)";}
+    else {cat = "Obesity"; color = "var(--obese)";}
+
+    $("bmi").textContent = bmi.toFixed(1);
+    $("bmi").style.color = color;
+    $("cat").textContent = cat;
+    $("cat").style.color = color;
+
+    const pos = Math.min(Math.max((bmi - 15) / 25, 0), 1) * 100;
+    $("marker").style.left = pos + "%";
+
+    const lo = 18.5 * m * m, hi = 24.9 * m * m;
+    $("range").textContent = unit === "metric"
+      ? `Healthy weight for your height: ${lo.toFixed(1)} – ${hi.toFixed(1)} kg`
+      : `Healthy weight for your height: ${(lo/0.45359237).toFixed(0)} – ${(hi/0.45359237).toFixed(0)} lb`;
+    $("result").style.display = "block";
+  }
+  $("calc").onclick = calculate;
+  document.addEventListener("keydown", e => { if (e.key === "Enter") calculate(); });
+</script>
+</body>
+</html>
